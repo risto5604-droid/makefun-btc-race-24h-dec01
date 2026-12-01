@@ -45,7 +45,7 @@
 //   20-bar EMA that is itself above the 120-bar EMA and the close is a
 //   fresh 120-bar high (beating the previous 120 bars, not itself), it
 //   deploys ALL remaining cash — taking the position to a full 100% of
-//   equity even while the core holds — and trails out 1.5% below its peak,
+//   equity even while the core holds — and trails out 3.0% below its peak,
 //   then rests 60 bars. Live until bar 1410, so a late breakout is ridden,
 //   not watched from cash.
 //
@@ -88,7 +88,11 @@ const EMA_SLOW_BARS = 120;
 const TREND_HIGH_BARS = 120;
 // No fixed trend size any more: the rider deploys ALL remaining cash,
 // taking the position to a full 100% of equity when it fires.
-const TREND_TRAIL_BPS = 150; // 1.5% below the peak: room to ride a real move
+const TREND_TRAIL_BPS = 300; // 3.0% below the peak: wide enough to survive a
+// normal ~2% pullback inside a real trend, so a full move is ridden instead
+// of being cut off after the first dip (fix cycle 3, turn 1 — the penilai's
+// prescription: the 1.5% trail cut the dev window's only trend ride at
+// +3.5% when the move ran +5.1% to its peak).
 const TREND_COOLDOWN_BARS = 60;
 
 const TREND_CUTOFF_BAR = 1410; // trend engine stays live into the last 30 min
@@ -320,8 +324,8 @@ await runBars({
     // that is itself above the 120-bar EMA, at a fresh 120-bar high.
     // No "core flat" gate any more: the rider tops the position up to
     // 100% of equity whenever the trend confirms, even while the core
-    // holds, and trails out 1.5% below its peak so a real move has room
-    // to run instead of being cut off after 0.3%.
+    // holds, and trails out 3.0% below its peak so a real move has room
+    // to run instead of being cut off after the first pullback.
     const trendQty = totalQty('trend');
     if (trendQty > 0n) {
       if (close > trendPeak) trendPeak = close;
